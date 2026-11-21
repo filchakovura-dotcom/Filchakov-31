@@ -31,21 +31,117 @@ class Lexer:
             ch = self.peek()
             if ch.isspace():
                 self.advance()
+            elif ch == "/" and self.peek(1) == "/":
+                self.skip_line_comment()
+            elif ch == "/" and self.peek(1) == "*":
+                self.skip_block_comment()
+            elif ch.isdigit() or (ch == "." and self.peek(1).isdigit()):
+                tokens.append(self.read_number())
+            elif ch.isalpha() or ch == "_":
+                tokens.append(self.read_identifier())
+            elif ch == '"' or ch == "'":
+                tokens.append(self.read_string())
+            elif ch in SINGLE:
+                tokens.append(self.read_operator())
             else:
-                self.advance()
-            # elif ch == "/" and self.peek(1) == "/":
-            #     self.skip_line_comment()
-            # elif ch == "/" and self.peek(1) == "*":
-            #     self.skip_block_comment()
-            # elif ch.isdigit() or (ch == "." and self.peek(1).isdigit()):
-            #     tokens.append(self.read_number())
-            # elif ch.isalpha() or ch == "_":
-            #     tokens.append(self.read_identifier())
-            # elif ch == '"':
-            #     tokens.append(self.read_string())
-            # elif ch in SINGLE:
-            #     tokens.append(self.read_operator())
-            # else:
-            #     raise LexError(f"недопустимый символ {ch!r}", self.line, self.col)
+                raise LexError(f"недопустимый символ {ch!r}", self.line, self.col)
         tokens.append(Token("EOF", "", self.line, self.col))
         return tokens
+
+    def skip_line_comment(self):
+        while self.peek() not in ("", "\n"):
+            self.advance()
+
+    def skip_block_comment(self):
+        line, col = self.line, self.col
+        self.advance(); self.advance()
+        # символы /*
+        while self.peek() != "":
+            if self.peek() == "*" and self.peek(1) == "/":
+                self.advance(); self.advance()
+                return
+            self.advance()
+        raise LexError("незакрытый блочный комментарий", line, col)
+
+    def read_operator(self) -> Token:
+        line, col = self.line, self.col
+        one = self.advance()
+        two = one + self.peek()
+        if two in DOUBLE:
+            self.advance()
+            return Token("OP", two, line, col)
+        return Token("OP", one, line, col)
+
+    def read_number(self) -> Token:
+        line, col, start = self.line, self.col, self.pos
+        if self.peek() == "0" and self.peek(1) in "xXbB":
+            prefix = self.advance() + self.advance()
+            digits = "0123456789abcdefABCDEF" if prefix.lower() == "0x" else "01"
+            if self.peek() not in digits:
+                raise LexError(f"ожидаются цифры после {prefix!r}", line, col)
+            while self.peek() in digits:
+                self.advance()
+        else:
+            while self.peek().isdigit():
+                self.advance()
+            if self.peek() == "." and self.peek(1).isdigit():
+                self.advance()
+                while self.peek().isdigit():
+                    self.advance()
+            if self.peek() in "eE":
+                self.advance()
+                if self.peek() in "+-":
+                    self.advance()
+                if not self.peek().isdigit():
+                    raise LexError("ожидаются цифры в экспоненте", self.line, self.col)
+                while self.peek().isdigit():
+                    self.advance()
+        lexeme = self.src[start:self.pos]
+        kind = "FLOAT" if any(c in ".eE" for c in lexeme) else "INT"
+        return Token(kind, lexeme, line, col)
+
+    def read_identifier(self) -> Token:
+        line, col, start = self.line, self.col, self.pos
+        while self.peek().isalnum() or self.peek() == "_":
+            self.advance()
+        lexeme = self.src[start:self.pos]
+        kind = "KW" if lexeme in KEYWORDS else "ID"
+        return Token(kind, lexeme, line, col)
+
+    def read_string(self) -> Token:
+        line, col = self.line, self.col
+        self.advance()
+        parts = []
+        escapes = {"n": "\n", "t": "\t", '"': '"', "\\": "\\"}
+        while True:
+            ch = self.peek()
+            if ch == "":
+                raise LexError("строка не закрыта до конца файла", line, col)
+            if ch == "\n":
+                raise LexError("перевод строки внутри литерала", self.line, self.col)
+            if ch == '"' or ch == "'":
+                self.advance()
+                return Token("STR", "".join(parts), line, col)
+            if ch == "\\":
+                self.advance()
+                esc = self.peek()
+                if esc not in escapes:
+                    raise LexError(f"неизвестная escape-последовательность \\{esc}",
+                                   self.line, self.col)
+                parts.append(escapes[esc])
+                self.advance()
+            else:
+                parts.append(self.advance())
+
+class LexError(Exception):
+    def __init__(self, msg, line, col):
+        super().__init__(msg)
+        self.msg = msg
+        self.line = line
+        self.col = col
+
+    def where(self):
+        return f"[{self.line}:{self.col}]"
+
+    def __str__(self):
+        return f"LexError {self.where()}: {self.msg}"
