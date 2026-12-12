@@ -1,7 +1,7 @@
 from tokens import Token
 
 KEYWORDS = {"если", "иначе", "пока", "возврат", "функция", "истина", "ложь", "программа"}
-SINGLE = set("+-*/%=<>!(){}[],;.")
+SINGLE = set("+-*/%=<>!(){}[],;.:")
 DOUBLE = {"==", "!=", "<=", ">=", "+=", "-=", "&&", "||", "++"}
 
 class Lexer:
@@ -44,8 +44,9 @@ class Lexer:
             elif ch in SINGLE:
                 tokens.append(self.read_operator())
             else:
-                raise LexError(f"недопустимый символ {ch!r}", self.line, self.col)
-        tokens.append(Token("EOF", "", self.line, self.col))
+                print(ch)
+                raise LexError(f"недопустимый символ {ch}", self.line, self.col)
+            ##tokens.append(Token("EOF", "", self.line, self.col))
         return tokens
 
     def skip_line_comment(self):
