@@ -3,7 +3,8 @@ import math
 
 def calculate(x):
     z1 = (
-        math.tan(x - math.pi / 2) * math.cos(3 * math.pi / 2 + x)
+        math.tan(x - math.pi / 2)
+        * math.cos(3 * math.pi / 2 + x)
         - math.sin(3.5 * math.pi - x) ** 3
     ) / (
         math.cos(x - 0.5 * math.pi)
