@@ -1,137 +1,137 @@
-from dataclasses import dataclass  # здесь я подключаю нужный модуль или его часть
+from dataclasses import dataclass
 
 
-@dataclass  # здесь я подключаю автоматическое создание методов класса
-class Instruction:  # здесь я объявляю класс Instruction
-    op: str  # здесь я сохраняю значение в переменную op
-    arg: int | None = None  # здесь я сохраняю значение в переменную arg
+@dataclass
+class Instruction:
+    op: str
+    arg: int | None = None
 
 
-class CompileError(Exception):  # здесь я объявляю класс CompileError
-    pass  # здесь я оставляю блок без дополнительных действий
+class CompileError(Exception):
+    pass
 
 
-class Compiler:  # здесь я объявляю класс Compiler
-    def __init__(self):  # здесь я объявляю функцию __init__
-        self.code = []  # здесь я продолжаю выполнение этой части программы
-        self.consts = []  # здесь я продолжаю выполнение этой части программы
-        self.names = {}  # здесь я продолжаю выполнение этой части программы
-        self.initialized = set()  # здесь я выполняю вызов или вычисление
+class Compiler:
+    def __init__(self):
+        self.code = []
+        self.consts = []
+        self.names = {}
+        self.initialized = set()
 
-    def emit(self, op, arg=None):  # здесь я объявляю функцию emit
-        self.code.append(Instruction(op, arg))  # здесь я добавляю элемент в список
-        return len(self.code) - 1  # здесь я возвращаю результат из функции
+    def emit(self, op, arg=None):
+        self.code.append(Instruction(op, arg))
+        return len(self.code) - 1
 
-    def const_index(self, value):  # здесь я объявляю функцию const_index
-        if value not in self.consts:  # здесь я проверяю условие
-            self.consts.append(value)  # здесь я добавляю элемент в список
-        return self.consts.index(value)  # здесь я возвращаю результат из функции
+    def const_index(self, value):
+        if value not in self.consts:
+            self.consts.append(value)
+        return self.consts.index(value)
 
-    def var_index(self, name):  # здесь я объявляю функцию var_index
-        if name not in self.names:  # здесь я проверяю условие
-            self.names[name] = len(self.names)  # здесь я выполняю вызов или вычисление
-        return self.names[name]  # здесь я возвращаю результат из функции
+    def var_index(self, name):
+        if name not in self.names:
+            self.names[name] = len(self.names)
+        return self.names[name]
 
-    def compile_expr(self, node):  # здесь я объявляю функцию compile_expr
-        kind = node.kind  # здесь я сохраняю значение в переменную kind
+    def compile_expr(self, node):
+        kind = node.kind
 
-        if kind == "Число":  # здесь я проверяю условие
-            self.emit("LOAD_CONST", self.const_index(node.value))  # здесь я выполняю вызов или вычисление
-        elif kind == "Строка":  # здесь я проверяю следующее условие
-            self.emit("LOAD_CONST", self.const_index(node.value))  # здесь я выполняю вызов или вычисление
-        elif kind == "Имя":  # здесь я проверяю следующее условие
-            if node.name not in self.initialized:  # здесь я проверяю условие
-                raise CompileError(f"переменная '{node.name}' не объявлена или не инициализирована")  # здесь я вызываю исключение при ошибочной ситуации
-            self.emit("LOAD_VAR", self.var_index(node.name))  # здесь я выполняю вызов или вычисление
-        elif kind == "БинОп":  # здесь я проверяю следующее условие
-            self.compile_expr(node.l)  # здесь я выполняю вызов или вычисление
-            self.compile_expr(node.r)  # здесь я выполняю вызов или вычисление
-            operations = {  # здесь я сохраняю значение в переменную operations
-                "+": "ADD", "-": "SUB", "*": "MUL", "/": "DIV",  # здесь я продолжаю перечисление значений
-                "==": "EQ", "!=": "NE", "<": "LT", "<=": "LE",  # здесь я продолжаю перечисление значений
-                ">": "GT", ">=": "GE",  # здесь я продолжаю перечисление значений
-                "%": "MOD", "&&": "AND", "||": "OR"  # здесь я продолжаю выполнение этой части программы
-            }  # здесь я закрываю многострочную конструкцию
-            if node.op not in operations:  # здесь я проверяю условие
-                raise CompileError(f"неподдерживаемая операция: {node.op}")  # здесь я вызываю исключение при ошибочной ситуации
-            self.emit(operations[node.op])  # здесь я выполняю вызов или вычисление
-        elif kind == "УнОп":  # здесь я проверяю следующее условие
-            self.compile_expr(node.operand)  # здесь я выполняю вызов или вычисление
-            if node.op == "-":  # здесь я проверяю условие
-                self.emit("UMINUS")  # здесь я выполняю вызов или вычисление
-            elif node.op == "+":  # здесь я проверяю следующее условие
-                pass  # здесь я оставляю блок без дополнительных действий
-            elif node.op == "!":  # здесь я проверяю следующее условие
-                self.emit("NOT")  # здесь я выполняю вызов или вычисление
-            else:  # здесь я задаю действия для остальных случаев
-                raise CompileError(f"неподдерживаемая унарная операция: {node.op}")  # здесь я вызываю исключение при ошибочной ситуации
-        else:  # здесь я задаю действия для остальных случаев
-            raise CompileError(f"неизвестный узел выражения: {kind}")  # здесь я вызываю исключение при ошибочной ситуации
+        if kind == "Число":
+            self.emit("LOAD_CONST", self.const_index(node.value))
+        elif kind == "Строка":
+            self.emit("LOAD_CONST", self.const_index(node.value))
+        elif kind == "Имя":
+            if node.name not in self.initialized:
+                raise CompileError(f"переменная '{node.name}' не объявлена или не инициализирована")
+            self.emit("LOAD_VAR", self.var_index(node.name))
+        elif kind == "БинОп":
+            self.compile_expr(node.l)
+            self.compile_expr(node.r)
+            operations = {
+                "+": "ADD", "-": "SUB", "*": "MUL", "/": "DIV",
+                "==": "EQ", "!=": "NE", "<": "LT", "<=": "LE",
+                ">": "GT", ">=": "GE",
+                "%": "MOD", "&&": "AND", "||": "OR"
+            }
+            if node.op not in operations:
+                raise CompileError(f"неподдерживаемая операция: {node.op}")
+            self.emit(operations[node.op])
+        elif kind == "УнОп":
+            self.compile_expr(node.operand)
+            if node.op == "-":
+                self.emit("UMINUS")
+            elif node.op == "+":
+                pass
+            elif node.op == "!":
+                self.emit("NOT")
+            else:
+                raise CompileError(f"неподдерживаемая унарная операция: {node.op}")
+        else:
+            raise CompileError(f"неизвестный узел выражения: {kind}")
 
-    def compile_stmt(self, node):  # здесь я объявляю функцию compile_stmt
-        kind = node.kind  # здесь я сохраняю значение в переменную kind
+    def compile_stmt(self, node):
+        kind = node.kind
 
-        if kind == "Объявл":  # здесь я проверяю условие
-            if node.init is not None:  # здесь я проверяю условие
-                self.compile_expr(node.init)  # здесь я выполняю вызов или вычисление
-                self.emit("STORE_VAR", self.var_index(node.name))  # здесь я выполняю вызов или вычисление
-                self.initialized.add(node.name)  # здесь я выполняю вызов или вычисление
+        if kind == "Объявл":
+            if node.init is not None:
+                self.compile_expr(node.init)
+                self.emit("STORE_VAR", self.var_index(node.name))
+                self.initialized.add(node.name)
 
-        elif kind == "Присв":  # здесь я проверяю следующее условие
-            if node.op == "=":  # здесь я проверяю условие
-                self.compile_expr(node.expr)  # здесь я выполняю вызов или вычисление
-            else:  # здесь я задаю действия для остальных случаев
-                if node.name not in self.initialized:  # здесь я проверяю условие
-                    raise CompileError(f"переменная '{node.name}' не объявлена")  # здесь я вызываю исключение при ошибочной ситуации
-                self.emit("LOAD_VAR", self.var_index(node.name))  # здесь я выполняю вызов или вычисление
-                self.compile_expr(node.expr)  # здесь я выполняю вызов или вычисление
-                self.emit("ADD" if node.op == "+=" else "SUB")  # здесь я выполняю вызов или вычисление
-            self.emit("STORE_VAR", self.var_index(node.name))  # здесь я выполняю вызов или вычисление
-            self.initialized.add(node.name)  # здесь я выполняю вызов или вычисление
+        elif kind == "Присв":
+            if node.op == "=":
+                self.compile_expr(node.expr)
+            else:
+                if node.name not in self.initialized:
+                    raise CompileError(f"переменная '{node.name}' не объявлена")
+                self.emit("LOAD_VAR", self.var_index(node.name))
+                self.compile_expr(node.expr)
+                self.emit("ADD" if node.op == "+=" else "SUB")
+            self.emit("STORE_VAR", self.var_index(node.name))
+            self.initialized.add(node.name)
 
-        elif kind == "Печать":  # здесь я проверяю следующее условие
-            for arg in node.args:  # здесь у меня цикл перебирает элементы
-                self.compile_expr(arg)  # здесь я выполняю вызов или вычисление
-                self.emit("PRINT")  # здесь я выполняю вызов или вычисление
+        elif kind == "Печать":
+            for arg in node.args:
+                self.compile_expr(arg)
+                self.emit("PRINT")
 
-        elif kind == "Возврат":  # здесь я проверяю следующее условие
-            if node.expr is not None:  # здесь я проверяю условие
-                self.compile_expr(node.expr)  # здесь я выполняю вызов или вычисление
-                self.emit("PRINT")  # здесь я выполняю вызов или вычисление
+        elif kind == "Возврат":
+            if node.expr is not None:
+                self.compile_expr(node.expr)
+                self.emit("PRINT")
 
-        elif kind == "Если":  # здесь я проверяю следующее условие
-            self.compile_expr(node.cond)  # здесь я выполняю вызов или вычисление
-            false_jump = self.emit("JUMP_IF_FALSE")  # здесь я сохраняю значение в переменную false_jump
-            for stmt in node.then:  # здесь у меня цикл перебирает элементы
-                self.compile_stmt(stmt)  # здесь я выполняю вызов или вычисление
+        elif kind == "Если":
+            self.compile_expr(node.cond)
+            false_jump = self.emit("JUMP_IF_FALSE")
+            for stmt in node.then:
+                self.compile_stmt(stmt)
 
-            if node.els is not None:  # здесь я проверяю условие
-                end_jump = self.emit("JUMP_FWD")  # здесь я сохраняю значение в переменную end_jump
-                self.code[false_jump].arg = len(self.code)  # здесь я выполняю вызов или вычисление
-                for stmt in node.els:  # здесь у меня цикл перебирает элементы
-                    self.compile_stmt(stmt)  # здесь я выполняю вызов или вычисление
-                self.code[end_jump].arg = len(self.code)  # здесь я выполняю вызов или вычисление
-            else:  # здесь я задаю действия для остальных случаев
-                self.code[false_jump].arg = len(self.code)  # здесь я выполняю вызов или вычисление
+            if node.els is not None:
+                end_jump = self.emit("JUMP_FWD")
+                self.code[false_jump].arg = len(self.code)
+                for stmt in node.els:
+                    self.compile_stmt(stmt)
+                self.code[end_jump].arg = len(self.code)
+            else:
+                self.code[false_jump].arg = len(self.code)
 
-        elif kind == "Пока":  # здесь я проверяю следующее условие
-            start = len(self.code)  # здесь я сохраняю значение в переменную start
-            self.compile_expr(node.cond)  # здесь я выполняю вызов или вычисление
-            exit_jump = self.emit("JUMP_IF_FALSE")  # здесь я сохраняю значение в переменную exit_jump
-            for stmt in node.body:  # здесь у меня цикл перебирает элементы
-                self.compile_stmt(stmt)  # здесь я выполняю вызов или вычисление
-            self.emit("LOOP", start)  # здесь я выполняю вызов или вычисление
-            self.code[exit_jump].arg = len(self.code)  # здесь я выполняю вызов или вычисление
+        elif kind == "Пока":
+            start = len(self.code)
+            self.compile_expr(node.cond)
+            exit_jump = self.emit("JUMP_IF_FALSE")
+            for stmt in node.body:
+                self.compile_stmt(stmt)
+            self.emit("LOOP", start)
+            self.code[exit_jump].arg = len(self.code)
 
-        elif kind == "Блок":  # здесь я проверяю следующее условие
-            for stmt in node.body:  # здесь у меня цикл перебирает элементы
-                self.compile_stmt(stmt)  # здесь я выполняю вызов или вычисление
+        elif kind == "Блок":
+            for stmt in node.body:
+                self.compile_stmt(stmt)
 
-        else:  # здесь я задаю действия для остальных случаев
-            raise CompileError(f"неизвестный оператор: {kind}")  # здесь я вызываю исключение при ошибочной ситуации
+        else:
+            raise CompileError(f"неизвестный оператор: {kind}")
 
-    def compile_program(self, tree):  # здесь я объявляю функцию compile_program
-        for stmt in tree.body:  # здесь у меня цикл перебирает элементы
-            self.compile_stmt(stmt)  # здесь я выполняю вызов или вычисление
-        self.emit("HALT")  # здесь я выполняю вызов или вычисление
-        return self  # здесь я возвращаю результат из функции
+    def compile_program(self, tree):
+        for stmt in tree.body:
+            self.compile_stmt(stmt)
+        self.emit("HALT")
+        return self

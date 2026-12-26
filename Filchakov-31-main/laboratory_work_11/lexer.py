@@ -1,162 +1,163 @@
-from tokens import KW, ID, INT, FLOAT, STR, OP, SEP, EOF, KEYWORDS  # здесь я подключаю нужный модуль или его часть
+from tokens import KW, ID, INT, FLOAT, STR, OP, SEP, EOF, KEYWORDS
 
 
-class Token:  # здесь я объявляю класс Token
-    __slots__ = ("kind", "value", "line", "col")  # здесь я сохраняю значение в переменную __slots__
+class Token:
+    __slots__ = ("kind", "value", "line", "col")
 
-    def __init__(self, kind, value, line, col):  # здесь я объявляю функцию __init__
-        self.kind, self.value, self.line, self.col = kind, value, line, col  # здесь я продолжаю выполнение этой части программы
+    def __init__(self, kind, value, line, col):
+        self.kind, self.value, self.line, self.col = kind, value, line, col
 
-    def __repr__(self):  # здесь я объявляю функцию __repr__
-        return f"{self.kind}:{self.value!r}@{self.line}:{self.col}"  # здесь я возвращаю результат из функции
-
-
-class LexError(Exception):  # здесь я объявляю класс LexError
-    def __init__(self, msg, line, col):  # здесь я объявляю функцию __init__
-        super().__init__(msg)  # здесь я выполняю вызов или вычисление
-        self.msg, self.line, self.col = msg, line, col  # здесь я продолжаю выполнение этой части программы
-
-    def where(self):  # здесь я объявляю функцию where
-        return f"[{self.line}:{self.col}]"  # здесь я возвращаю результат из функции
-
-    def __str__(self):  # здесь я объявляю функцию __str__
-        return f"LexError {self.where()}: {self.msg}"  # здесь я возвращаю результат из функции
+    def __repr__(self):
+        return f"{self.kind}:{self.value!r}@{self.line}:{self.col}"
 
 
-TWO_OPS = {"==", "!=", "<=", ">=", "&&", "||", "+=", "-="}  # здесь я сохраняю значение в переменную TWO_OPS
-SINGLES = set("+-*/%=<>!(){};:,")  # здесь я сохраняю значение в переменную SINGLES
-PUNCT = set(";:,{}")  # здесь я сохраняю значение в переменную PUNCT
+class LexError(Exception):
+    def __init__(self, msg, line, col):
+        super().__init__(msg)
+        self.msg, self.line, self.col = msg, line, col
+
+    def where(self):
+        return f"[{self.line}:{self.col}]"
+
+    def __str__(self):
+        return f"LexError {self.where()}: {self.msg}"
 
 
-def tokenize(src):  # здесь я объявляю функцию tokenize
-    toks, i, n = [], 0, len(src)  # здесь я выполняю вызов или вычисление
-    line, col = 1, 1  # здесь я продолжаю выполнение этой части программы
+TWO_OPS = {"==", "!=", "<=", ">=", "&&", "||", "+=", "-="}
+SINGLES = set("+-*/%=<>!(){};:,")
+PUNCT = set(";:,{}")
 
-    def adv(k=1):  # здесь я объявляю функцию adv
-        nonlocal i, line, col  # здесь я указываю область видимости переменной
-        for _ in range(k):  # здесь у меня цикл перебирает элементы
-            if i < n and src[i] == "\n":  # здесь я проверяю условие
-                line += 1  # здесь я изменяю значение переменной line
-                col = 1  # здесь я сохраняю значение в переменную col
-            else:  # здесь я задаю действия для остальных случаев
-                col += 1  # здесь я изменяю значение переменной col
-            i += 1  # здесь я изменяю значение переменной i
 
-    while i < n:  # здесь у меня цикл выполняется пока условие истинно
-        c = src[i]  # здесь я сохраняю значение в переменную c
+def tokenize(src):
+    toks, i, n = [], 0, len(src)
+    line, col = 1, 1
 
-        if c in " \t\r\n":  # здесь я проверяю условие
-            adv()  # здесь я выполняю вызов или вычисление
-            continue  # здесь я перехожу к следующему шагу цикла
+    def adv(k=1):
+        nonlocal i, line, col
+        for _ in range(k):
+            if i < n and src[i] == "\n":
+                line += 1
+                col = 1
+            else:
+                col += 1
+            i += 1
 
-        if c == "#":  # здесь я проверяю условие
-            while i < n and src[i] != "\n":  # здесь у меня цикл выполняется пока условие истинно
-                adv()  # здесь я выполняю вызов или вычисление
-            continue  # здесь я перехожу к следующему шагу цикла
+    while i < n:
+        c = src[i]
 
-        if src[i:i+2] in TWO_OPS:  # здесь я проверяю условие
-            toks.append(Token(OP, src[i:i+2], line, col))  # здесь я добавляю элемент в список
-            adv(2)  # здесь я выполняю вызов или вычисление
-            continue  # здесь я перехожу к следующему шагу цикла
+        if c in " \t\r\n":
+            adv()
+            continue
 
-        if c in SINGLES:  # здесь я проверяю условие
-            toks.append(Token(SEP if c in PUNCT else OP, c, line, col))  # здесь я добавляю элемент в список
-            adv()  # здесь я выполняю вызов или вычисление
-            continue  # здесь я перехожу к следующему шагу цикла
+        if c == "#":
+            while i < n and src[i] != "\n":
+                adv()
+            continue
 
-        if c == '"':  # здесь я проверяю условие
-            sl, sc = line, col  # здесь я продолжаю выполнение этой части программы
-            adv()  # здесь я выполняю вызов или вычисление
-            buf = []  # здесь я сохраняю значение в переменную buf
+        if src[i:i + 2] in TWO_OPS:
+            toks.append(Token(OP, src[i:i + 2], line, col))
+            adv(2)
+            continue
 
-            while i < n and src[i] != '"':  # здесь у меня цикл выполняется пока условие истинно
-                if src[i] == "\\":  # здесь я проверяю условие
-                    if i + 1 >= n:  # здесь я проверяю условие
-                        raise LexError("незакрытый строковый литерал", line, col)  # здесь я вызываю исключение при ошибочной ситуации
-                    e = src[i+1]  # здесь я сохраняю значение в переменную e
-                    if e not in 'nt\\\"':  # здесь я проверяю условие
-                        raise LexError(  # здесь я вызываю исключение при ошибочной ситуации
-                            f"недопустимая escape-последовательность '\\{e}'",  # здесь я продолжаю перечисление значений
-                            line, col  # здесь я продолжаю выполнение этой части программы
-                        )  # здесь я закрываю многострочную конструкцию
-                    buf.append({"n": "\n", "t": "\t", "\\": "\\", '"': '"'}[e])  # здесь я добавляю элемент в список
-                    adv(2)  # здесь я выполняю вызов или вычисление
-                    continue  # здесь я перехожу к следующему шагу цикла
+        if c in SINGLES:
+            toks.append(Token(SEP if c in PUNCT else OP, c, line, col))
+            adv()
+            continue
 
-                buf.append(src[i])  # здесь я добавляю элемент в список
-                adv()  # здесь я выполняю вызов или вычисление
+        if c == '"':
+            sl, sc = line, col
+            adv()
+            buf = []
+            while i < n and src[i] != '"':
+                if src[i] == "\n":
+                    raise LexError("перенос строки внутри строкового литерала", line, col)
+                if src[i] == "\\":
+                    if i + 1 >= n:
+                        raise LexError("незакрытый строковый литерал", sl, sc)
+                    e = src[i + 1]
+                    if e not in 'nt\\\"':
+                        raise LexError(
+                            f"недопустимая escape-последовательность '\\{e}'",
+                            line, col
+                        )
+                    buf.append({"n": "\n", "t": "\t", "\\": "\\", '"': '"'}[e])
+                    adv(2)
+                    continue
+                buf.append(src[i])
+                adv()
 
-            if i >= n:  # здесь я проверяю условие
-                raise LexError("незакрытый строковый литерал", line, col)  # здесь я вызываю исключение при ошибочной ситуации
+            if i >= n:
+                raise LexError("незакрытый строковый литерал", sl, sc)
+            adv()
+            toks.append(Token(STR, "".join(buf), sl, sc))
+            continue
 
-            adv()  # здесь я выполняю вызов или вычисление
-            toks.append(Token(STR, "".join(buf), sl, sc))  # здесь я добавляю элемент в список
-            continue  # здесь я перехожу к следующему шагу цикла
+        if c.isdigit():
+            sl, sc = line, col
 
-        if c.isdigit():  # здесь я проверяю условие
-            sl, sc = line, col  # здесь я продолжаю выполнение этой части программы
+            if c == "0" and i + 1 < n and src[i + 1] in "xX":
+                adv(2)
+                d0 = i
+                while i < n and src[i] in "0123456789abcdefABCDEF":
+                    adv()
+                if i == d0:
+                    raise LexError("ожидалась шестнадцатеричная цифра", sl, sc)
+                if i < n and (src[i].isalnum() or src[i] == "_"):
+                    raise LexError("недопустимый литерал", line, col)
+                toks.append(Token(INT, str(int(src[d0:i], 16)), sl, sc))
+                continue
 
-            if c == "0" and i+1 < n and src[i+1] in "xX":  # здесь я проверяю условие
-                adv(2)  # здесь я выполняю вызов или вычисление
-                d0 = i  # здесь я сохраняю значение в переменную d0
-                while i < n and src[i] in "0123456789abcdefABCDEF":  # здесь у меня цикл выполняется пока условие истинно
-                    adv()  # здесь я выполняю вызов или вычисление
-                if i == d0:  # здесь я проверяю условие
-                    raise LexError("ожидалась шестнадцатеричная цифра", line, col)  # здесь я вызываю исключение при ошибочной ситуации
-                if i < n and (src[i].isalnum() or src[i] == "_"):  # здесь я проверяю условие
-                    raise LexError("недопустимый литерал", line, col)  # здесь я вызываю исключение при ошибочной ситуации
-                toks.append(Token(INT, str(int(src[d0:i], 16)), sl, sc))  # здесь я добавляю элемент в список
-                continue  # здесь я перехожу к следующему шагу цикла
+            if c == "0" and i + 1 < n and src[i + 1] in "bB":
+                adv(2)
+                d0 = i
+                while i < n and src[i] in "01":
+                    adv()
+                if i == d0:
+                    raise LexError("ожидалась двоичная цифра", sl, sc)
+                if i < n and (src[i].isalnum() or src[i] == "_"):
+                    raise LexError("недопустимый литерал", line, col)
+                toks.append(Token(INT, str(int(src[d0:i], 2)), sl, sc))
+                continue
 
-            if c == "0" and i+1 < n and src[i+1] in "bB":  # здесь я проверяю условие
-                adv(2)  # здесь я выполняю вызов или вычисление
-                d0 = i  # здесь я сохраняю значение в переменную d0
-                while i < n and src[i] in "01":  # здесь у меня цикл выполняется пока условие истинно
-                    adv()  # здесь я выполняю вызов или вычисление
-                if i == d0:  # здесь я проверяю условие
-                    raise LexError("ожидалась двоичная цифра", line, col)  # здесь я вызываю исключение при ошибочной ситуации
-                if i < n and (src[i].isalnum() or src[i] == "_"):  # здесь я проверяю условие
-                    raise LexError("недопустимый литерал", line, col)  # здесь я вызываю исключение при ошибочной ситуации
-                toks.append(Token(INT, str(int(src[d0:i], 2)), sl, sc))  # здесь я добавляю элемент в список
-                continue  # здесь я перехожу к следующему шагу цикла
+            d0 = i
+            while i < n and src[i].isdigit():
+                adv()
 
-            d0 = i  # здесь я сохраняю значение в переменную d0
-            while i < n and src[i].isdigit():  # здесь у меня цикл выполняется пока условие истинно
-                adv()  # здесь я выполняю вызов или вычисление
+            isfloat = False
+            if i + 1 < n and src[i] == "." and src[i + 1].isdigit():
+                isfloat = True
+                adv()
+                while i < n and src[i].isdigit():
+                    adv()
 
-            isfloat = False  # здесь я сохраняю значение в переменную isfloat
-            if i+1 < n and src[i] == "." and src[i+1].isdigit():  # здесь я проверяю условие
-                isfloat = True  # здесь я сохраняю значение в переменную isfloat
-                adv()  # здесь я выполняю вызов или вычисление
-                while i < n and src[i].isdigit():  # здесь у меня цикл выполняется пока условие истинно
-                    adv()  # здесь я выполняю вызов или вычисление
+            if i < n and src[i] in "eE":
+                j = i + 1
+                if j < n and (
+                    src[j].isdigit()
+                    or (src[j] in "+-" and j + 1 < n and src[j + 1].isdigit())
+                ):
+                    isfloat = True
+                    adv()
+                    if i < n and src[i] in "+-":
+                        adv()
+                    while i < n and src[i].isdigit():
+                        adv()
 
-            if i < n and src[i] in "eE":  # здесь я проверяю условие
-                j = i + 1  # здесь я сохраняю значение в переменную j
-                if j < n and (  # здесь я проверяю условие
-                    src[j].isdigit()  # здесь я выполняю вызов или вычисление
-                    or (src[j] in "+-" and j+1 < n and src[j+1].isdigit())  # здесь я продолжаю логическое условие
-                ):  # здесь я начинаю новый блок команд
-                    isfloat = True  # здесь я сохраняю значение в переменную isfloat
-                    adv()  # здесь я выполняю вызов или вычисление
-                    if i < n and src[i] in "+-":  # здесь я проверяю условие
-                        adv()  # здесь я выполняю вызов или вычисление
-                    while i < n and src[i].isdigit():  # здесь у меня цикл выполняется пока условие истинно
-                        adv()  # здесь я выполняю вызов или вычисление
+            if i < n and (src[i].isalpha() or src[i] == "_"):
+                raise LexError("недопустимый числовой литерал", line, col)
 
-            toks.append(Token(FLOAT if isfloat else INT, src[d0:i], sl, sc))  # здесь я добавляю элемент в список
-            continue  # здесь я перехожу к следующему шагу цикла
+            toks.append(Token(FLOAT if isfloat else INT, src[d0:i], sl, sc))
+            continue
 
-        if c.isalpha() or c == "_":  # здесь я проверяю условие
-            s0 = i  # здесь я сохраняю значение в переменную s0
-            sl, sc = line, col  # здесь я продолжаю выполнение этой части программы
-            while i < n and (src[i].isalnum() or src[i] == "_"):  # здесь у меня цикл выполняется пока условие истинно
-                adv()  # здесь я выполняю вызов или вычисление
-            text = src[s0:i]  # здесь я сохраняю значение в переменную text
-            toks.append(Token(KW if text in KEYWORDS else ID, text, sl, sc))  # здесь я добавляю элемент в список
-            continue  # здесь я перехожу к следующему шагу цикла
+        if c.isalpha() or c == "_":
+            s0, sl, sc = i, line, col
+            while i < n and (src[i].isalnum() or src[i] == "_"):
+                adv()
+            word = src[s0:i]
+            toks.append(Token(KW if word in KEYWORDS else ID, word, sl, sc))
+            continue
 
-        raise LexError(f"неизвестный символ '{c}'", line, col)  # здесь я вызываю исключение при ошибочной ситуации
+        raise LexError(f"неизвестный символ '{c}'", line, col)
 
-    toks.append(Token(EOF, "", line, col))  # здесь я добавляю элемент в список
-    return toks  # здесь я возвращаю результат из функции
+    toks.append(Token(EOF, "", line, col))
+    return toks

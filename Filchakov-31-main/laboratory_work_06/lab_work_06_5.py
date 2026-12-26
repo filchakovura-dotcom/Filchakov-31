@@ -1,7 +1,7 @@
 import random
 
 
-with open("lb6/lab5_input.txt", "r", encoding="utf-8") as file:
+with open("laboratory_work_06/lab5_input.txt", "r", encoding="utf-8") as file:
     lines = [
         line.strip()
         for line in file

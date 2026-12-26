@@ -1,6 +1,6 @@
 import math
 
-with open("lb6/lab1_input.txt", "r", encoding="utf-8") as file:
+with open("laboratory_work_06/lab1_input.txt", "r", encoding="utf-8") as file:
     values = [
         float(line.strip())
         for line in file

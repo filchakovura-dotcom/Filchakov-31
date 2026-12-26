@@ -1,109 +1,109 @@
-class VMError(Exception):  # здесь я объявляю класс VMError
-    pass  # здесь я оставляю блок без дополнительных действий
+class VMError(Exception):
+    pass
 
 
-def run(compiler, max_stack=256, output=print):  # здесь я объявляю функцию run
-    if max_stack < 1:  # здесь я проверяю условие
-        raise ValueError("Лимит стека должен быть не меньше 1")  # здесь я вызываю исключение при ошибочной ситуации
+def run(compiler, max_stack=256, output=print):
+    if max_stack < 1:
+        raise ValueError("Лимит стека должен быть не меньше 1")
 
-    stack = []  # здесь я сохраняю значение в переменную stack
-    variables = [None] * len(compiler.names)  # здесь я сохраняю значение в переменную variables
-    code = compiler.code  # здесь я сохраняю значение в переменную code
-    ip = 0  # здесь я сохраняю значение в переменную ip
-    peak_stack = 0  # здесь я сохраняю значение в переменную peak_stack
+    stack = []
+    variables = [None] * len(compiler.names)
+    code = compiler.code
+    ip = 0
+    peak_stack = 0
 
-    def push(value):  # здесь я объявляю функцию push
-        nonlocal peak_stack  # здесь я указываю область видимости переменной
-        if len(stack) >= max_stack:  # здесь я проверяю условие
-            raise VMError(  # здесь я вызываю исключение при ошибочной ситуации
-                f"Переполнение стека: лимит {max_stack}, "  # здесь я продолжаю выполнение этой части программы
-                f"попытка добавить элемент №{len(stack) + 1}"  # здесь я выполняю вызов или вычисление
-            )  # здесь я закрываю многострочную конструкцию
-        stack.append(value)  # здесь я добавляю элемент в список
-        peak_stack = max(peak_stack, len(stack))  # здесь я сохраняю значение в переменную peak_stack
+    def push(value):
+        nonlocal peak_stack
+        if len(stack) >= max_stack:
+            raise VMError(
+                f"Переполнение стека: лимит {max_stack}, "
+                f"попытка добавить элемент №{len(stack) + 1}"
+            )
+        stack.append(value)
+        peak_stack = max(peak_stack, len(stack))
 
-    def pop():  # здесь я объявляю функцию pop
-        if not stack:  # здесь я проверяю условие
-            raise VMError("Ошибка стека: попытка извлечь значение из пустого стека")  # здесь я вызываю исключение при ошибочной ситуации
-        return stack.pop()  # здесь я возвращаю результат из функции
+    def pop():
+        if not stack:
+            raise VMError("Ошибка стека: попытка извлечь значение из пустого стека")
+        return stack.pop()
 
-    while ip < len(code):  # здесь у меня цикл выполняется пока условие истинно
-        instr = code[ip]  # здесь я сохраняю значение в переменную instr
-        ip += 1  # здесь я изменяю значение переменной ip
-        op, arg = instr.op, instr.arg  # здесь я продолжаю выполнение этой части программы
+    while ip < len(code):
+        instr = code[ip]
+        ip += 1
+        op, arg = instr.op, instr.arg
 
-        if op == "LOAD_CONST":  # здесь я проверяю условие
-            push(compiler.consts[arg])  # здесь я выполняю вызов или вычисление
-        elif op == "LOAD_VAR":  # здесь я проверяю следующее условие
-            value = variables[arg]  # здесь я сохраняю значение в переменную value
-            if value is None:  # здесь я проверяю условие
-                raise VMError(f"Чтение неинициализированной переменной с индексом {arg}")  # здесь я вызываю исключение при ошибочной ситуации
-            push(value)  # здесь я выполняю вызов или вычисление
-        elif op == "STORE_VAR":  # здесь я проверяю следующее условие
-            variables[arg] = pop()  # здесь я выполняю вызов или вычисление
-        elif op in ("ADD", "SUB", "MUL", "DIV", "MOD",  # здесь я проверяю следующее условие
-                    "EQ", "NE", "LT", "LE", "GT", "GE",  # здесь я продолжаю перечисление значений
-                    "AND", "OR"):  # здесь я начинаю новый блок команд
-            right = pop()  # здесь я сохраняю значение в переменную right
-            left = pop()  # здесь я сохраняю значение в переменную left
+        if op == "LOAD_CONST":
+            push(compiler.consts[arg])
+        elif op == "LOAD_VAR":
+            value = variables[arg]
+            if value is None:
+                raise VMError(f"Чтение неинициализированной переменной с индексом {arg}")
+            push(value)
+        elif op == "STORE_VAR":
+            variables[arg] = pop()
+        elif op in ("ADD", "SUB", "MUL", "DIV", "MOD",
+                    "EQ", "NE", "LT", "LE", "GT", "GE",
+                    "AND", "OR"):
+            right = pop()
+            left = pop()
 
-            if op == "ADD":  # здесь я проверяю условие
-                value = left + right  # здесь я сохраняю значение в переменную value
-            elif op == "SUB":  # здесь я проверяю следующее условие
-                value = left - right  # здесь я сохраняю значение в переменную value
-            elif op == "MUL":  # здесь я проверяю следующее условие
-                value = left * right  # здесь я сохраняю значение в переменную value
-            elif op == "DIV":  # здесь я проверяю следующее условие
-                if right == 0:  # здесь я проверяю условие
-                    raise VMError("Деление на ноль")  # здесь я вызываю исключение при ошибочной ситуации
-                value = left / right  # здесь я сохраняю значение в переменную value
-            elif op == "MOD":  # здесь я проверяю следующее условие
-                if right == 0:  # здесь я проверяю условие
-                    raise VMError("Деление на ноль")  # здесь я вызываю исключение при ошибочной ситуации
-                value = left % right  # здесь я сохраняю значение в переменную value
-            elif op == "EQ":  # здесь я проверяю следующее условие
-                value = left == right  # здесь я сохраняю значение в переменную value
-            elif op == "NE":  # здесь я проверяю следующее условие
-                value = left != right  # здесь я сохраняю значение в переменную value
-            elif op == "LT":  # здесь я проверяю следующее условие
-                value = left < right  # здесь я сохраняю значение в переменную value
-            elif op == "LE":  # здесь я проверяю следующее условие
-                value = left <= right  # здесь я сохраняю значение в переменную value
-            elif op == "GT":  # здесь я проверяю следующее условие
-                value = left > right  # здесь я сохраняю значение в переменную value
-            elif op == "GE":  # здесь я проверяю следующее условие
-                value = left >= right  # здесь я сохраняю значение в переменную value
-            elif op == "AND":  # здесь я проверяю следующее условие
-                value = bool(left) and bool(right)  # здесь я сохраняю значение в переменную value
-            else:  # здесь я задаю действия для остальных случаев
-                value = bool(left) or bool(right)  # здесь я сохраняю значение в переменную value
+            if op == "ADD":
+                value = left + right
+            elif op == "SUB":
+                value = left - right
+            elif op == "MUL":
+                value = left * right
+            elif op == "DIV":
+                if right == 0:
+                    raise VMError("Деление на ноль")
+                value = left / right
+            elif op == "MOD":
+                if right == 0:
+                    raise VMError("Деление на ноль")
+                value = left % right
+            elif op == "EQ":
+                value = left == right
+            elif op == "NE":
+                value = left != right
+            elif op == "LT":
+                value = left < right
+            elif op == "LE":
+                value = left <= right
+            elif op == "GT":
+                value = left > right
+            elif op == "GE":
+                value = left >= right
+            elif op == "AND":
+                value = bool(left) and bool(right)
+            else:
+                value = bool(left) or bool(right)
 
-            push(value)  # здесь я выполняю вызов или вычисление
+            push(value)
 
-        elif op == "UMINUS":  # здесь я проверяю следующее условие
-            push(-pop())  # здесь я выполняю вызов или вычисление
-        elif op == "NOT":  # здесь я проверяю следующее условие
-            push(not pop())  # здесь я выполняю вызов или вычисление
-        elif op == "JUMP_IF_FALSE":  # здесь я проверяю следующее условие
-            if not pop():  # здесь я проверяю условие
-                ip = arg  # здесь я сохраняю значение в переменную ip
-        elif op in ("JUMP_FWD", "LOOP"):  # здесь я проверяю следующее условие
-            ip = arg  # здесь я сохраняю значение в переменную ip
-        elif op == "PRINT":  # здесь я проверяю следующее условие
-            output(pop())  # здесь я выполняю вызов или вычисление
-        elif op == "HALT":  # здесь я проверяю следующее условие
-            if stack:  # здесь я проверяю условие
-                raise VMError(  # здесь я вызываю исключение при ошибочной ситуации
-                    f"Нарушен инвариант стека: после HALT осталось {len(stack)} значений"  # здесь я выполняю вызов или вычисление
-                )  # здесь я закрываю многострочную конструкцию
-            return {"variables": variables, "peak_stack": peak_stack}  # здесь я возвращаю результат из функции
+        elif op == "UMINUS":
+            push(-pop())
+        elif op == "NOT":
+            push(not pop())
+        elif op == "JUMP_IF_FALSE":
+            if not pop():
+                ip = arg
+        elif op in ("JUMP_FWD", "LOOP"):
+            ip = arg
+        elif op == "PRINT":
+            output(pop())
+        elif op == "HALT":
+            if stack:
+                raise VMError(
+                    f"Нарушен инвариант стека: после HALT осталось {len(stack)} значений"
+                )
+            return {"variables": variables, "peak_stack": peak_stack}
 
-        else:  # здесь я задаю действия для остальных случаев
-            raise VMError(f"Неизвестная инструкция: {op}")  # здесь я вызываю исключение при ошибочной ситуации
+        else:
+            raise VMError(f"Неизвестная инструкция: {op}")
 
-    if stack:  # здесь я проверяю условие
-        raise VMError(  # здесь я вызываю исключение при ошибочной ситуации
-            f"Нарушен инвариант стека: после завершения осталось {len(stack)} значений"  # здесь я выполняю вызов или вычисление
-        )  # здесь я закрываю многострочную конструкцию
+    if stack:
+        raise VMError(
+            f"Нарушен инвариант стека: после завершения осталось {len(stack)} значений"
+        )
 
-    return {"variables": variables, "peak_stack": peak_stack}  # здесь я возвращаю результат из функции
+    return {"variables": variables, "peak_stack": peak_stack}

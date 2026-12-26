@@ -63,7 +63,7 @@ def dump(node, indent=0):
 
 def main():
     if len(sys.argv) < 2:
-        print("Использование: python main.py <файл.src>")
+        print("Использование: python laboratory_work_11.py <файл.src>")
         return 2
 
     try:

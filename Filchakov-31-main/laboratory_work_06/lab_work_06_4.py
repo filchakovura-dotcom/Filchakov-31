@@ -1,6 +1,6 @@
 import random
 
-with open("lb6/lab4_input.txt", "r", encoding="utf-8") as file:
+with open("laboratory_work_06/lab4_input.txt", "r", encoding="utf-8") as file:
     lines = [line.strip() for line in file if line.strip() and not line.startswith("#")]
 
 n = int(lines[0])
