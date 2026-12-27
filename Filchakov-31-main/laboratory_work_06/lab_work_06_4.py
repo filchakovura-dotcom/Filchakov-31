@@ -31,5 +31,5 @@ else:
     result.append("Массив после обработки:")
     result.append(str(a))
 
-with open("lb6/lab4_output.txt", "w", encoding="utf-8") as file:
+with open("laboratory_work_06/lab4_output.txt", "w", encoding="utf-8") as file:
     file.write("\n".join(result))

@@ -45,7 +45,7 @@ for i in range(n):
         result[i + n][j + n] = matrix[i][j]
 
 
-with open("lb6/lab5_output.txt", "w", encoding="utf-8") as file:
+with open("laboratory_work_06/lab5_output.txt", "w", encoding="utf-8") as file:
     file.write("Исходная матрица:\n")
     print_matrix(file, matrix)
 
@@ -66,4 +66,4 @@ with open("lb6/lab5_output.txt", "w", encoding="utf-8") as file:
     file.write("\nМатрица после перестановки блоков:\n")
     print_matrix(file, result)
 
-print("Готово! Результат записан в lb6/lab5_output.txt")
+print("Готово! Результат записан в laboratory_work_06/lab5_output.txt")

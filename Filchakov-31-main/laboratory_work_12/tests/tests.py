@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT.parent / "lb11"))
+sys.path.insert(0, str(ROOT.parent / "laboratory_work_11"))
 
 from lexer import tokenize
 from parser import Parser
@@ -69,5 +69,5 @@ class VMTests(unittest.TestCase):
         self.assertEqual(result["peak_stack"], 1)
 
 
-if __name__ == "__laboratory_work_12__":
+if __name__ == "__main__":
     unittest.main(verbosity=2)

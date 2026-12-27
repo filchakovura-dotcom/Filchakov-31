@@ -7,7 +7,7 @@ with open("laboratory_work_06/lab1_input.txt", "r", encoding="utf-8") as file:
         if line.strip() and not line.startswith("#")
     ]
 
-with open("lb6/lab1_output.txt", "w", encoding="utf-8") as file:
+with open("laboratory_work_06/lab1_output.txt", "w", encoding="utf-8") as file:
     file.write("       X          Z1          Z2\n")
 
     for x in values:

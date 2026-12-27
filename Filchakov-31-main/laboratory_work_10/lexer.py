@@ -75,12 +75,12 @@ class Lexer:
 
     def read_number(self) -> Token:
         line, col, start = self.line, self.col, self.pos
-        if self.peek() == "0" and self.peek(1) in "xXbB":
+        if self.peek() == "0" and self.peek(1) and self.peek(1) in "xXbB":
             prefix = self.advance() + self.advance()
             digits = "0123456789abcdefABCDEF" if prefix.lower() == "0x" else "01"
-            if self.peek() not in digits:
+            if not self.peek() or self.peek() not in digits:
                 raise LexError(f"ожидаются цифры после {prefix!r}", line, col)
-            while self.peek() in digits:
+            while self.peek() and self.peek() in digits:
                 self.advance()
         else:
             while self.peek().isdigit():
@@ -89,7 +89,7 @@ class Lexer:
                 self.advance()
                 while self.peek().isdigit():
                     self.advance()
-            if self.peek() in "eE":
+            if self.peek() and self.peek() in "eE":
                 self.advance()
                 if self.peek() in "+-":
                     self.advance()
@@ -111,7 +111,7 @@ class Lexer:
 
     def read_string(self) -> Token:
         line, col = self.line, self.col
-        self.advance()
+        quote = self.advance()
         parts = []
         escapes = {"n": "\n", "t": "\t", '"': '"', "\\": "\\"}
         while True:
